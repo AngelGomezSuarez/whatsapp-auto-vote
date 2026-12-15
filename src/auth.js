@@ -36,7 +36,10 @@ function parseHash(value) {
   throw new Error('Hash de administrador ausente o inválido. Ejecuta npm run password.')
 }
 
-const digest = token => createHash('sha256').update(token).digest('hex')
+// Host ya se ha validado en web.js. Una cookie del móvil no sirve para
+// autenticar ni cerrar una sesión desde el otro nombre del panel.
+const digest = (req, token) => createHash('sha256')
+  .update(req.headers.host || '').update('\0').update(token).digest('hex')
 
 export function createAuth({ passwordHash, secure = true, now = Date.now }) {
   const { salt, key } = parseHash(passwordHash)
@@ -51,7 +54,7 @@ export function createAuth({ passwordHash, secure = true, now = Date.now }) {
       .map(s => s.trim()).filter(s => s.startsWith(name + '='))
     if (entries.length !== 1) return
     const token = entries[0].slice(name.length + 1)
-    if (/^[A-Za-z0-9_-]{43}$/.test(token)) return digest(token)
+    if (/^[A-Za-z0-9_-]{43}$/.test(token)) return digest(req, token)
   }
 
   function pruneSessions(time) {
@@ -113,7 +116,7 @@ export function createAuth({ passwordHash, secure = true, now = Date.now }) {
     pruneSessions(at)
     if (sessions.size >= 8) sessions.delete(sessions.keys().next().value)
     const token = randomBytes(32).toString('base64url')
-    sessions.set(digest(token), { last: at, until: at + lifetime })
+    sessions.set(digest(req, token), { last: at, until: at + lifetime })
     return res.cookie(name, token, { ...cookie, maxAge: lifetime }).json({ ok: true })
   }
 

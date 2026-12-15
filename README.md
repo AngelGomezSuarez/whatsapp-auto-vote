@@ -25,6 +25,8 @@ Abre [localhost:3000](http://localhost:3000) y pulsa **Simular encuesta**. Prueb
 4. Selecciona los grupos y escribe palabras o frases separadas por comas. Basta que el título contenga una. Elige la primera opción o un texto concreto. Al buscar se ignoran tildes y mayúsculas.
 5. Ajusta la espera, guarda y activa el interruptor cuando quieras que empiece a votar de verdad.
 
+Para abrir el panel con el ordenador apagado puedes configurar el [acceso HTTPS desde el móvil](docs/enzonic.md#acceso-directo-desde-móvil-u-ordenador). El servidor gestiona el certificado con DNS-01. En el plan gratuito de Enzonic hay que seguir renovando el alojamiento cada semana.
+
 Solo se procesan encuestas nuevas de otras personas. Un envío puede quedar sin confirmar. En ese caso no se repite. **Con entrega** significa que llegó al menos un recibo externo. El orden de aparición en los móviles puede variar.
 
 ## Por dentro

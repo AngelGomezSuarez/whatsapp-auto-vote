@@ -7,6 +7,7 @@ import { Demo } from './src/demo.js';
 import { WhatsApp } from './src/whatsapp.js';
 import { createApp } from './src/web.js';
 import { createServer } from './src/server.js';
+import { directFromConfig } from './src/public-tls.js';
 
 process.umask(0o077);
 async function main() {
@@ -40,13 +41,22 @@ async function main() {
       throw new Error();
     }
   }
+  let direct;
+  if (!demo && origin) {
+    try {
+      direct = directFromConfig({ dir, port, origin, env });
+    } catch {
+      console.error('HTTPS directo desactivado. Revisa dominios, permisos y ACME_AGREE_TOS.');
+    }
+  }
   const store = new Store(demo ? null : dir);
   const wa = demo ? new Demo(store) : new WhatsApp({ store: path.join(dir, 'whatsmeow-session.db') });
   const engine = new Engine(wa, store);
-  const app = createApp({ wa, engine, store, demo, passwordHash, origin });
-  const server = createServer(app, tls);
+  const app = createApp({ wa, engine, store, demo, passwordHash, origin, publicOrigin: direct?.publicOrigin });
+  const server = createServer(app, tls, direct);
   server.listen(port, origin ? '0.0.0.0' : '127.0.0.1');
   await once(server, 'listening');
+  direct?.start();
   console.log('WhatsApp Auto Vote · ' + (demo ? 'Demo local' : 'Panel privado') + ' · puerto ' + port);
   const prune = setInterval(() => engine.safe(() => store.prune()), 86400_000);
   prune.unref();
@@ -54,6 +64,7 @@ async function main() {
   async function stop() {
     if (ending) return;
     ending = true;
+    direct?.stop();
     engine.close();
     server.close();
     clearInterval(prune);

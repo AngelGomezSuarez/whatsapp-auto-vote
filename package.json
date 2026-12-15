@@ -1,6 +1,6 @@
 {
   "name": "whatsapp-auto-vote",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "main": "index.js",
@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@whatsmeow-node/whatsmeow-node": "0.8.0",
+    "acme-client": "5.4.0",
     "express": "4.22.3"
   },
   "license": "MIT",

@@ -13,6 +13,8 @@ El punto de entrada es `index.js`. Las variables definidas por el sistema tienen
 | `TLS_CERT_FILE`, `TLS_KEY_FILE` | Certificado PEM con cadena y clave del servidor. Por defecto `data/panel.crt` y `data/panel.key`. |
 | `TLS_PFX_FILE`, `TLS_PFX_PASSWORD` | Alternativa PKCS#12. Si indicas el archivo se usa en lugar de PEM. Guarda la contraseña del contenedor como secreto si está cifrado. |
 
+El [acceso directo opcional](enzonic.md#acceso-directo-desde-móvil-u-ordenador) usa `PUBLIC_HOST`, `PUBLIC_TARGET` y `ACME_AGREE_TOS=yes`. Esos tres valores del entorno tienen prioridad sobre `data/directo.env`. Para el token usa `PUBLIC_DNS_TOKEN_FILE` con la ruta de un archivo privado. Si se omite, se lee `PUBLIC_DNS_TOKEN` del archivo privado `data/directo.env` o, en su defecto, el contenido de `data/dns.token`. No pases el token como variable de entorno, argumento ni parámetro de la URL.
+
 Se aceptan hasta 50 grupos y 20 expresiones de 60 caracteres, con 240 caracteres en total. Las expresiones buscan subcadenas. Para una respuesta concreta se compara la opción completa y se descartan coincidencias ambiguas. Para la primera opción se usa la posición aunque el texto sea negativo. La espera va de 0 a 30 segundos y empieza en 2,5 segundos. El valor inicial es una preferencia de uso, no una garantía de mejor entrega.
 
 La configuración activa persiste después de reiniciar. En la primera importación se recuperan el grupo, las palabras y las reservas de la versión anterior. La votación se deja pausada para revisar las reglas. Un cambio de cuenta también requiere revisión. El almacenamiento privado puede conservar actividad de la cuenta anterior.
@@ -23,7 +25,7 @@ La configuración activa persiste después de reiniciar. En la primera importaci
 | --- | --- |
 | Contraseña reutilizada como token o expuesta en consola | El programa nuevo ignora la clave antigua. Scrypt con sal aleatoria, N=65536, r=8 y p=2, comparación en tiempo constante y una sola verificación simultánea. |
 | Abuso del inicio de sesión | Cinco fallos por IP o 30 en total en una ventana de 15 minutos. Los contadores son locales y se pierden al reiniciar. |
-| Robo o persistencia de sesión | Sesiones aleatorias en memoria, máximo ocho, cookie HttpOnly y SameSite Strict. En HTTPS se exige Secure y prefijo __Host-. Caducan a los 30 minutos de inactividad o a las 8 horas. El sondeo automático no renueva el plazo. Cerrar sesión o reiniciar revoca el acceso. |
+| Robo o persistencia de sesión | Sesiones aleatorias en memoria, máximo ocho, cookie HttpOnly y SameSite Strict. En HTTPS se exige Secure y prefijo __Host-. Caducan a los 30 minutos de inactividad o a las 8 horas. El sondeo automático no renueva el plazo. Cerrar sesión o reiniciar revoca el acceso. Cada sesión se vincula al nombre de su panel. Ambos accesos comparten el límite de intentos. |
 | Acceso desde otra web | Origen y host controlados, petición JSON con cabecera propia, sin CORS y sin confiar en X-Forwarded-Proto. CSP sin scripts externos, sin marcos, sin caché. |
 | Archivos privados y texto malicioso | Lista cerrada de recursos públicos. Los textos se insertan con textContent. Límites de tamaño y validación de tipos. La selección de grupos se contrasta con WhatsApp. |
 | Filtraciones por diagnóstico | No se imprime el cuerpo de mensajes, códigos, contraseñas ni errores nativos. El código de vinculación se devuelve solo a la solicitud autenticada y se oculta en un minuto. Su vigencia real depende de WhatsApp. |
@@ -33,6 +35,7 @@ La configuración activa persiste después de reiniciar. En la primera importaci
 
 ## Qué se guarda y qué se descarta
 
+- El token DNS permite redirigir el dominio y solicitar certificados. Protege el archivo de configuración, la clave de cuenta y la cadena con clave privada de `data/acme/`. Si el token se filtra, deja de usar el dominio afectado, revisa los certificados y rota las credenciales por un canal de confianza.
 - La sesión de WhatsApp permanece en `whatsmeow-session.db`. Protege la carpeta entera y sus archivos auxiliares como si fueran credenciales. SQLite no cifra el disco por sí solo.
 - `auto-vote.sqlite` contiene configuración, grupos, actividad privada y huellas de identificación. El panel muestra las últimas 100 entradas y calcula estadísticas sobre las últimas 500. Los títulos, nombres y respuestas pueden ser sensibles. Los ficheros antiguos quedan intactos, incluso los registros de versiones anteriores.
 - Se aceptan solo creaciones de grupo de otras personas, posteriores al alta o cambio de reglas y de hasta 60 segundos de antigüedad. Se descarta el segundo incompleto de alta por la resolución del reloj. Conviene mantener el reloj sincronizado. Se ignoran historial, ediciones reconocibles, cuestionarios y encuestas cerradas.

@@ -28,7 +28,36 @@ openssl req -x509 -newkey rsa:3072 -nodes -days 365 -keyout data/panel.key -out 
 
 ### Acceso directo desde móvil u ordenador
 
-Necesitas un nombre exclusivo con certificado válido. Si ya controlas un dominio, [Let's Encrypt con DNS-01](https://letsencrypt.org/docs/challenge-types/) permite emitir un certificado sin abrir los puertos 80 y 443. Instala la cadena y la clave PEM en el servidor, configura el origen exacto y planifica la renovación. No se presupone que el proveedor incluya certificado gratuito en el nodo compartido. El cliente de escritorio solo escucha en tu equipo y no da acceso remoto al móvil.
+Con la versión 3.1 puedes abrir el panel desde el navegador sin ejecutar nada en el ordenador. Mantén el certificado privado como acceso de respaldo. El servidor selecciona el certificado según el nombre solicitado (SNI). Se conserva el puerto asignado por Enzonic.
+
+Si ya tienes un dominio y un certificado público, basta con el origen HTTPS y sus archivos PEM. También puedes habilitar un segundo nombre con [FreeMyIP](https://freemyip.com/help) y [Let's Encrypt](https://letsencrypt.org/docs/challenge-types/). La validación DNS-01 funciona sin abrir los puertos 80 y 443. La aplicación no solicita certificados durante la demo.
+
+1. Reserva un nombre aleatorio en [FreeMyIP](https://freemyip.com/), sin datos personales. Dedícalo al panel. Guarda el token de actualización en privado y no compartas la URL que lo contiene. FreeMyIP no requiere cuenta ni tarjeta y no garantiza disponibilidad. El nombre del certificado quedará en registros públicos de transparencia.
+2. En **Red** busca el nombre del nodo sin protocolo ni puerto. Debe resolver a una única IPv4 pública. Si la dirección es fija también puedes indicar directamente la IPv4.
+3. Revisa el [acuerdo de suscripción de Let's Encrypt](https://letsencrypt.org/repository/). Si lo aceptas, crea en el gestor HTTPS del servidor el archivo privado `data/directo.env` con estas cuatro líneas. Reemplaza los ejemplos y pon solo el valor del token, sin la URL.
+
+```dotenv
+PUBLIC_HOST=ejemplo.freemyip.com
+PUBLIC_TARGET=nodo.example.org
+PUBLIC_DNS_TOKEN=REEMPLAZAR
+ACME_AGREE_TOS=yes
+```
+
+4. Arranca la versión nueva. El primer certificado puede tardar varios minutos. Cuando aparezca **HTTPS directo · certificado instalado**, abre `https://ejemplo.freemyip.com:PUERTO/` con tu nombre y el puerto real. Omite el puerto si es 443. Revisa el certificado desde otra red, comprueba el inicio de sesión y guarda la dirección en favoritos. Si aparece una advertencia, no introduzcas la contraseña.
+5. Comprueba que `/api/status` sin sesión devuelve 401 y que `/health` sigue respondiendo. Habilitar el acceso web no cambia las reglas de votación. Mantén la renovación semanal de Enzonic.
+
+El servidor actualiza la IPv4 cada hora y desactiva AAAA al empezar para evitar que un móvil se conecte a otro equipo. Antes de validar el reto espera que aparezca el TXT correcto. FreeMyIP comparte el TXT con los subdominios. No lo uses para otros certificados. La renovación comienza en el último tercio de vigencia y limita los reintentos de emisión a uno cada seis horas. Si falla, se conserva el certificado válido hasta su vencimiento. El panel de escritorio sigue siendo independiente. Los archivos de cuenta y claves de `data/acme/` son privados.
+
+Si la dirección falla, comprueba que el DNS A corresponde al nodo, que no queda AAAA, que el nodo admite conexiones al puerto, que el token pertenece a ese nombre y que puede salir por HTTPS y consultar TXT. Para desactivar el segundo acceso, retira de forma segura su configuración y reinicia. Conserva el token para gestionar o retirar el subdominio.
+
+### Actualizar una instalación con wav3.js
+
+El paquete `whatsapp-auto-vote-3.1.0-enzonic.tar.gz` sirve únicamente si ya se usa `MAIN_FILE=wav3.js`, con `wav3/private/panel.pfx`, `wav3/private/admin.hash` y la sesión en `data/`. Para prepararlo desde el código revisado con GNU tar usa `sh scripts/paquete.sh` en la raíz y busca el archivo en `dist/`.
+
+1. Comprueba la copia privada, los recursos y el acceso de respaldo. Verifica que no existan ya `wav31.js` ni `wav31/` en la raíz. Prepara `data/directo.env` tal como se indica arriba.
+2. Sube el archivo comprimido al gestor HTTPS y extráelo en la raíz. No contiene sesiones, certificados ni contraseñas. Conserva `wav3/`, `wav3.js` y `data/`.
+3. Cambia **MAIN_FILE** a `wav31.js`, guarda y reinicia una vez. El iniciador instala las dependencias en la carpeta nueva y usa la configuración y las claves existentes. Si falla la preparación, intenta arrancar la versión previa. Comprueba la consola y las dos formas de acceso.
+4. Si el arranque o la verificación falla, vuelve a **MAIN_FILE=wav3.js**, guarda, reinicia y verifica la salud. Nunca ejecutes ambas versiones a la vez. Este paquete no ha de usarse para una instalación nueva.
 
 ## Puesta en marcha y vuelta atrás
 

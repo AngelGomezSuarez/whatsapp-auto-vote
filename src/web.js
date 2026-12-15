@@ -7,13 +7,18 @@ const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const deny = (res, status, error) => res.status(status).json({ error });
 const route = fn => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
 
-export function createApp({ wa, engine, store, demo = false, passwordHash, origin }) {
+export function createApp({ wa, engine, store, demo = false, passwordHash, origin, publicOrigin }) {
   const app = express();
   const remote = !!origin;
   const auth = demo ? null : createAuth({ passwordHash, secure: remote });
   const expected = remote && new URL(origin);
+  const secondary = publicOrigin && new URL(publicOrigin);
   if (remote && (expected.origin !== origin || expected.protocol !== 'https:' || demo)) {
     throw new Error('Origen HTTPS no válido.');
+  }
+  if (secondary && (!remote || secondary.origin !== publicOrigin || secondary.protocol !== 'https:' ||
+      secondary.hostname === expected.hostname)) {
+    throw new Error('El segundo origen requiere otro nombre de servidor HTTPS.');
   }
   app.disable('x-powered-by');
   app.disable('etag');
@@ -22,7 +27,7 @@ export function createApp({ wa, engine, store, demo = false, passwordHash, origi
     res.set({
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'no-referrer',
+      'Referrer-Policy': 'same-origin',
       'X-Frame-Options': 'DENY',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
       'Cross-Origin-Resource-Policy': 'same-origin',
@@ -30,22 +35,29 @@ export function createApp({ wa, engine, store, demo = false, passwordHash, origi
     });
     next();
   });
-  app.get('/health', (_req, res) => res.status(engine.failed ? 503 : 200).json({
-    ok: !engine.failed, wa: wa.state
-  }));
   app.use((req, res, next) => {
+    // El monitor externo consulta /health por HTTP sin pasar por el panel.
+    if (req.path === '/health' && ['GET', 'HEAD'].includes(req.method) &&
+        (!secondary || !req.socket.encrypted)) return next();
     const host = req.get('host') ?? '';
+    const target = secondary && host === secondary.host ? secondary : expected;
     const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) &&
       /^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]{1,5})?$/.test(host);
-    if (remote ? (!req.socket.encrypted || host !== expected.host) : !local) {
+    if (remote ? (!req.socket.encrypted || host !== target.host || req.headersDistinct.host?.length !== 1 ||
+        (secondary && req.socket.servername !== target.hostname)) : !local) {
       return deny(res, 403, 'Acceso privado. Usa la dirección HTTPS del panel.');
     }
     const source = req.get('origin');
-    if ((source && source !== (origin || 'http://' + host)) ||
-        (req.get('sec-fetch-site') && !['same-origin', 'none'].includes(req.get('sec-fetch-site')) &&
-          req.method !== 'GET')) return deny(res, 403, 'Origen no permitido.');
+    const site = req.get('sec-fetch-site');
+    const navigation = req.method === 'GET' && (!secondary || ['/', '/index.html'].includes(req.path));
+    if (((source !== undefined || (secondary && req.method === 'POST')) &&
+        source !== (remote ? target.origin : 'http://' + host)) ||
+        (site && !['same-origin', 'none'].includes(site) && !navigation)) return deny(res, 403, 'Origen no permitido.');
     next();
   });
+  app.get('/health', (_req, res) => res.status(engine.failed ? 503 : 200).json({
+    ok: !engine.failed, wa: wa.state
+  }));
   app.use('/api', (req, res, next) => {
     if (req.method === 'POST' && (!req.is('application/json') ||
         req.get('x-requested-with') !== 'WhatsAppAutoVote')) return deny(res, 403, 'Petición no admitida.');
