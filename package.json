@@ -1,0 +1,23 @@
+{
+  "name": "whatsapp-auto-vote",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "demo": "node index.js --demo",
+    "test": "node --test --test-concurrency=1",
+    "password": "node scripts/password.js",
+    "panel": "node scripts/panel.js"
+  },
+  "dependencies": {
+    "@whatsmeow-node/whatsmeow-node": "0.8.0",
+    "express": "4.22.3"
+  },
+  "license": "MIT",
+  "description": "Votación automática configurable en encuestas de grupos de WhatsApp",
+  "engines": {
+    "node": ">=22.13"
+  }
+}

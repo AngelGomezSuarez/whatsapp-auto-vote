@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex,nofollow">
+  <title>WhatsApp Auto Vote</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap bar">
+      <a class="brand" href="#resumen"><img src="/mark.svg" alt="" width="34" height="34">WhatsApp Auto Vote</a>
+      <nav id="nav" aria-label="Panel" hidden>
+        <a href="#resumen"><i data-icon="home"></i>Resumen</a>
+        <a href="#actividad"><i data-icon="history"></i>Actividad</a>
+        <a href="#conexion"><i data-icon="phone"></i>Conexión</a>
+      </nav>
+      <div class="actions">
+        <span id="demo" class="pill demo" hidden><i data-icon="flask"></i>Demo</span>
+        <button id="theme" class="square" aria-label="Cambiar tema"><i data-icon="moon"></i></button>
+        <button id="logout" class="square" aria-label="Cerrar sesión" title="Cerrar sesión" hidden><i data-icon="logout"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="startup" class="center">
+      <p role="status">Conectando al panel…</p>
+      <noscript>Activa JavaScript para usar este panel.</noscript>
+    </div>
+
+    <section id="login" class="center" hidden>
+      <form class="card narrow" id="loginForm">
+        <span class="icon-box green"><i data-icon="lock"></i></span>
+        <h1>Acceso privado</h1>
+        <p>Introduce tu contraseña para abrir el panel.</p>
+        <label for="password">Contraseña</label>
+        <div class="control">
+          <input required id="password" type="password" maxlength="256" autocomplete="current-password">
+          <button type="button" class="square" id="reveal" aria-label="Mostrar contraseña"><i data-icon="eye"></i></button>
+        </div>
+        <p id="loginError" class="error" role="alert"></p>
+        <button class="primary wide">Iniciar sesión<i data-icon="arrow"></i></button>
+      </form>
+    </section>
+
+    <div id="dashboard" class="wrap" hidden>
+      <div class="page-head">
+        <div>
+          <h1 id="pageTitle" tabindex="-1">Panel de control</h1>
+          <div class="status">
+            <a href="#conexion" id="waStatus" class="indicator">WhatsApp</a>
+            <span id="server" class="indicator">Servidor</span>
+            <span class="uptime" title="Tiempo de funcionamiento del servidor"><i data-icon="clock"></i><span id="uptime"></span></span>
+          </div>
+        </div>
+        <button id="simulate" class="secondary" hidden><i data-icon="play"></i>Simular encuesta</button>
+      </div>
+      <p id="offline" class="notice" role="alert" hidden>Sin conexión con el servidor. Los datos pueden estar desactualizados. Reintentando…</p>
+      <p id="linkNotice" class="notice" hidden>WhatsApp necesita atención. <a href="#conexion">Revisar conexión</a></p>
+
+      <section id="resumen" aria-label="Resumen">
+        <dl class="card metrics">
+          <div><dt><i data-icon="send"></i>Votos enviados</dt><dd id="sent">—</dd></div>
+          <div><dt><i data-icon="double"></i>Con entrega</dt><dd id="delivered">—</dd></div>
+          <div><dt><i data-icon="timer"></i>Envío medio</dt><dd id="avgSendMs">—</dd></div>
+          <div><dt><i data-icon="unknown"></i>Desconocidos</dt><dd id="unknown">—</dd></div>
+          <div><dt><i data-icon="error"></i>Errores</dt><dd id="errors">—</dd></div>
+        </dl>
+
+        <div class="columns">
+          <section class="card">
+            <header class="section-head">
+              <h2><i data-icon="settings"></i>Voto automático</h2>
+              <button id="enabled" type="button" role="switch" aria-checked="false" aria-label="Voto automático" disabled>
+                <span>Desactivado</span><b></b>
+              </button>
+            </header>
+            <form id="configForm" class="fields">
+              <div>
+                <label for="choose">Grupos de WhatsApp</label>
+                <button id="choose" type="button" class="input" aria-haspopup="dialog">
+                  <i data-icon="users"></i><span id="selection">Seleccionar grupos</span><i data-icon="down"></i>
+                </button>
+              </div>
+              <div>
+                <label for="keywords">Palabras clave</label>
+                <input id="keywords" type="text" maxlength="240" required placeholder="Partido, fútbol, entrenamiento" aria-describedby="keywordHelp">
+                <p class="hint" id="keywordHelp">Separa con comas. Basta con que coincida una.</p>
+              </div>
+              <fieldset>
+                <legend>Respuesta</legend>
+                <div class="segmented">
+                  <label><input type="radio" name="mode" value="first" checked>Primera opción</label>
+                  <label><input type="radio" name="mode" value="match">Texto exacto</label>
+                </div>
+                <input id="answer" aria-label="Texto de la respuesta" type="text" maxlength="100" placeholder="Sí, Yes, Yo o Voy" hidden>
+              </fieldset>
+              <div>
+                <div class="time-head">
+                  <label for="delay">Retraso del voto</label>
+                  <span class="duration"><input id="delay" type="number" step="0.001" min="0" max="30" required aria-label="Retraso en segundos"><span>s</span></span>
+                </div>
+                <input id="slider" type="range" min="0" max="30000" step="100" aria-label="Ajustar retraso">
+              </div>
+              <p class="error" id="configError" role="alert"></p>
+              <button class="primary wide" id="save"><i data-icon="check"></i>Guardar cambios</button>
+            </form>
+          </section>
+
+          <section class="card activity">
+            <header class="section-head">
+              <h2><i data-icon="history"></i>Actividad reciente</h2>
+              <a class="link" href="#actividad">Ver todo<i data-icon="arrow"></i></a>
+            </header>
+            <div class="feed" id="recent"></div>
+            <p class="footnote"><i data-icon="info"></i>Una entrega confirma al menos un recibo externo, sin garantizar que todo el grupo haya visto el voto.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="card activity" id="actividad" hidden>
+        <header class="section-head">
+          <h2>Historial</h2>
+          <select id="filter" aria-label="Filtrar actividad">
+            <option value="all">Todos los eventos</option>
+            <option value="sent">Enviados</option>
+            <option value="delivered">Con entrega</option>
+            <option value="read">Leídos</option>
+            <option value="sync">Sincronizados</option>
+            <option value="pending">Pendientes</option>
+            <option value="unknown">Desconocidos</option>
+            <option value="error">Errores</option>
+            <option value="info">Sistema</option>
+          </select>
+        </header>
+        <div class="feed" id="history"></div>
+        <div id="paging" hidden><button class="secondary" id="more">Mostrar más</button></div>
+        <p class="footnote"><i data-icon="info"></i>El envío registra la respuesta del servidor. La sincronización corresponde a un dispositivo propio. Una entrega o lectura indica al menos una confirmación externa.</p>
+      </section>
+
+      <section class="card narrow" id="conexion" hidden>
+        <span class="icon-box green"><i data-icon="phone"></i></span>
+        <h2 id="connectionTitle">WhatsApp</h2>
+        <p id="connectionText"></p>
+        <form id="pairForm" hidden>
+          <label for="phone">Número con prefijo internacional</label>
+          <input id="phone" type="tel" autocomplete="off" maxlength="16" inputmode="tel" placeholder="+ seguido del prefijo y el número" required>
+          <button class="primary wide"><i data-icon="link"></i>Obtener código</button>
+          <div id="pairResult" aria-live="polite" hidden>
+            <output id="code"></output>
+            <p>En WhatsApp, abre <strong>Dispositivos vinculados</strong>, pulsa <strong>Vincular un dispositivo</strong> y elige vincular con el número de teléfono. Introduce el código sin compartirlo.</p>
+          </div>
+        </form>
+        <button id="reconnect" class="secondary wide" hidden><i data-icon="refresh"></i>Reconectar</button>
+        <p id="pairError" role="alert" class="error"></p>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="groupsDialog" aria-labelledby="groupHeading">
+    <header class="section-head">
+      <h2 id="groupHeading">Seleccionar grupos</h2>
+      <button type="button" class="square close" aria-label="Cerrar"><i data-icon="close"></i></button>
+    </header>
+    <div class="fields">
+      <div class="control search">
+        <i data-icon="search"></i>
+        <input id="search" type="search" aria-label="Buscar grupos" placeholder="Buscar grupos…" autofocus>
+      </div>
+      <div id="groupList"></div>
+      <p class="error" id="groupError" role="alert"></p>
+      <button id="acceptGroups" class="primary wide">Aplicar selección</button>
+    </div>
+  </dialog>
+
+  <dialog id="testDialog" aria-labelledby="testHeading">
+    <header class="section-head">
+      <h2 id="testHeading">Simular encuesta</h2>
+      <button type="button" class="square close" aria-label="Cerrar"><i data-icon="close"></i></button>
+    </header>
+    <form class="fields" id="testForm">
+      <p>Se usarán las reglas guardadas y datos ficticios. La demo no envía votos reales.</p>
+      <div><label for="testGroup">Grupo</label><select required id="testGroup"></select></div>
+      <div><label for="testTitle">Pregunta</label><input id="testTitle" maxlength="160" required></div>
+      <div><label for="options">Opciones separadas por comas</label><input id="options" maxlength="1220" required></div>
+      <p class="error" id="testError" role="alert"></p>
+      <button class="primary wide"><i data-icon="play"></i>Simular</button>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
