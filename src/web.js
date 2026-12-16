@@ -1,3 +1,4 @@
+import { serveDemo } from './demo-page.js';
 import express from 'express';
 import { fileURLToPath } from 'node:url';
 import { createAuth } from './auth.js';
@@ -49,12 +50,13 @@ export function createApp({ wa, engine, store, demo = false, passwordHash, origi
     }
     const source = req.get('origin');
     const site = req.get('sec-fetch-site');
-    const navigation = req.method === 'GET' && (!secondary || ['/', '/index.html'].includes(req.path));
+    const navigation = ['GET', 'HEAD'].includes(req.method) && (!secondary || ['/', '/index.html', '/demo', '/demo/'].includes(req.path));
     if (((source !== undefined || (secondary && req.method === 'POST')) &&
         source !== (remote ? target.origin : 'http://' + host)) ||
         (site && !['same-origin', 'none'].includes(site) && !navigation)) return deny(res, 403, 'Origen no permitido.');
     next();
   });
+  app.get('/demo', serveDemo);
   app.get('/health', (_req, res) => res.status(engine.failed ? 503 : 200).json({
     ok: !engine.failed, wa: wa.state
   }));
@@ -145,7 +147,7 @@ export function createApp({ wa, engine, store, demo = false, passwordHash, origi
     }));
   }
   app.use('/api', (_req, res) => deny(res, 404, 'Ruta no disponible.'));
-  const assets = ['/', '/index.html', '/style.css', '/app.js', '/activity.js', '/icons.svg', '/mark.svg'];
+  const assets = ['/', '/index.html', '/style.css', '/app.js', '/panel.js', '/activity.js', '/icons.svg', '/mark.svg'];
   app.get(assets, express.static(publicDir, { dotfiles: 'deny', etag: false, lastModified: false, redirect: false }));
   app.use((_req, res) => res.sendStatus(404));
   app.use((err, _req, res, _next) => {

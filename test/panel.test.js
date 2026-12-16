@@ -51,6 +51,10 @@ test('el cliente local fija el certificado y aísla la sesión y la API privadas
   const page = await fetch(base);
   assert.match(page.headers.get('content-security-policy'), /frame-ancestors 'none'/);
   assert.match(await page.text(), /WhatsApp Auto Vote/);
+  const demo = await fetch(base + '/demo');
+  assert.equal(demo.status, 200);
+  assert.match(demo.headers.get('content-security-policy'), /connect-src 'none'/);
+  assert.equal((await fetch(base, { headers: { 'Sec-Fetch-Site': 'cross-site' } })).status, 200);
   assert.equal((await fetch(base + '/data/panel.crt')).status, 404);
   assert.equal((await fetch(base + '/api/session', { headers })).status, 200);
   assert.equal((await fetch(base + '/api/status', { headers })).status, 401);

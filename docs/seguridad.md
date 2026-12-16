@@ -2,7 +2,7 @@
 
 ## Ajustes
 
-El punto de entrada es `index.js`. Las variables definidas por el sistema tienen prioridad sobre `.env`. La demo se elige con `npm run demo`, no carga ese archivo y usa SQLite en memoria. Nunca pongas credenciales en el código.
+El punto de entrada es `index.js`. Las variables definidas por el sistema tienen prioridad sobre `.env`. El simulador local de desarrollo se elige con `npm run demo`, no carga ese archivo y usa SQLite en memoria. Nunca pongas credenciales en el código.
 
 | Ajuste | Uso |
 | --- | --- |
@@ -18,6 +18,16 @@ El [acceso directo opcional](enzonic.md#acceso-directo-desde-móvil-u-ordenador)
 Se aceptan hasta 50 grupos y 20 expresiones de 60 caracteres, con 240 caracteres en total. Las expresiones buscan subcadenas. Para una respuesta concreta se compara la opción completa y se descartan coincidencias ambiguas. Para la primera opción se usa la posición aunque el texto sea negativo. La espera va de 0 a 30 segundos y empieza en 2,5 segundos. El valor inicial es una preferencia de uso, no una garantía de mejor entrega.
 
 La configuración activa persiste después de reiniciar. En la primera importación se recuperan el grupo, las palabras y las reservas de la versión anterior. La votación se deja pausada para revisar las reglas. Un cambio de cuenta también requiere revisión. El almacenamiento privado puede conservar actividad de la cuenta anterior.
+
+## Aislamiento de la demo pública
+
+`GET /demo` devuelve el mismo documento HTML a todos los visitantes, incluso cuando el navegador ya tiene una sesión privada. El controlador no consulta esa sesión ni los almacenes reales. El servidor aplica una política CSP con `sandbox` sin `allow-same-origin`, de modo que el navegador le asigna un origen opaco. Solo se permiten los bloques de JavaScript y CSS cuyas huellas coinciden con la política. Se bloquean conexiones de red desde los scripts, envíos de formularios e inclusión en marcos.
+
+La demostración usa la vista del panel y las mismas reglas de selección, con grupos y recibos ficticios en memoria. Cada pestaña tiene su propia simulación. Restablecer cancela las tareas pendientes y recupera las reglas iniciales. La preferencia de tema de la demo no se escribe en el almacenamiento privado. El enlace de salida abre una página nueva del panel y vuelve a comprobar la sesión.
+
+El modo local de desarrollo `npm run demo` mantiene también el simulador anterior en la raíz, con datos ficticios en el proceso Node y escucha solo en la interfaz local. Nunca se debe publicar ese servidor de desarrollo. Para la demo pública se despliega la aplicación normal con `dist/demo.html` ya generado y se conserva la autenticación privada. No sirvas ese HTML por separado sin las cabeceras de `src/demo-page.js`.
+
+Ejecuta `npm test` para verificar el contenido, la política y los permisos. `npm run test:browser` comprueba dos pestañas reales de Chromium con y sin una sesión de prueba, los permisos de almacenamiento y red, una encuesta, el restablecimiento y la salida.
 
 ## Auditoría del panel y del proceso
 

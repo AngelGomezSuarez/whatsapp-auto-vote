@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="174" viewBox="0 0 880 174" role="img" aria-labelledby="title description">
+  <title id="title">De la encuesta al primer recibo</title>
+  <desc id="description">En este ejemplo el grupo publica una encuesta sobre un partido. El bot comprueba las reglas, espera dos segundos y medio, envía el voto Voy y registra las confirmaciones que recibe.</desc>
+  <rect x="1" y="1" width="878" height="172" rx="18" fill="#11191e" stroke="#2a353d"/>
+  <g fill="none" stroke="#60737c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M154 51h132m-7-6 7 6-7 6M374 51h132m-7-6 7 6-7 6M594 51h132m-7-6 7 6-7 6"/>
+  </g>
+  <g fill="#143b30">
+    <circle cx="110" cy="51" r="29"/>
+    <circle cx="330" cy="51" r="29"/>
+    <circle cx="550" cy="51" r="29"/>
+    <circle cx="770" cy="51" r="29"/>
+  </g>
+  <g fill="none" stroke="#58dfac" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M101 39h18a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5h-13l-10 5V44a5 5 0 0 1 5-5Z M104 54v-5m6 5v-9m6 9v-3"/>
+    <path d="m316 43 3 3 6-7m-9 13 3 3 6-7m-9 13 3 3 6-7M331 43h12m-12 9h12m-12 9h12"/>
+    <path d="m536 50 28-13-10 29-5-12-13-4Zm13 4 15-17"/>
+    <path d="m753 52 7 7 14-16m-6 13 3 3 15-16"/>
+  </g>
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <g fill="#f2f6fa" font-size="20" font-weight="600">
+      <text x="110" y="111">Encuesta</text>
+      <text x="330" y="111">Reglas</text>
+      <text x="550" y="111">Voto</text>
+      <text x="770" y="111">Actividad</text>
+    </g>
+    <g fill="#becad1" font-size="16">
+      <text x="110" y="139">¿Partido el viernes?</text>
+      <text x="330" y="139">Grupo y título válidos</text>
+      <text x="550" y="139">«Voy» tras 2,5 s</text>
+      <text x="770" y="139">Envío y recibos</text>
+    </g>
+  </g>
+</svg>

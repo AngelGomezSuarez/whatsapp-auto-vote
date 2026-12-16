@@ -111,6 +111,9 @@ test('dos nombres TLS comparten puerto y limitador, con rotación y acceso priva
 
   context = createSecureContext(first);
   assert.equal((await request(mobile, { path: '/', headers: { 'Sec-Fetch-Site': 'cross-site' } })).status, 200);
+  const demo = await request(mobile, { path: '/demo', headers: { 'Sec-Fetch-Site': 'cross-site' } });
+  assert.equal(demo.status, 200);
+  assert.match(demo.headers['content-security-policy'], /sandbox allow-scripts/);
   assert.equal((await request(mobile, { servername: '', ca: privateTLS.cert })).status, 403);
   for (const [name, other] of [[desktop, mobile], [mobile, desktop]]) {
     for (const headers of [{ Host: other + ':8443' }, { Host: name }, { Origin: 'https://' + other + ':8443' },

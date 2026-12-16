@@ -50,20 +50,21 @@ El servidor actualiza la IPv4 cada hora y desactiva AAAA al empezar para evitar 
 
 Si la dirección falla, comprueba que el DNS A corresponde al nodo, que no queda AAAA, que el nodo admite conexiones al puerto, que el token pertenece a ese nombre y que puede salir por HTTPS y consultar TXT. Para desactivar el segundo acceso, retira de forma segura su configuración y reinicia. Conserva el token para gestionar o retirar el subdominio.
 
-### Actualizar una instalación con wav3.js
+### Actualizar desde wav3.js o wav31.js
 
-El paquete `whatsapp-auto-vote-3.1.0-enzonic.tar.gz` sirve únicamente si ya se usa `MAIN_FILE=wav3.js`, con `wav3/private/panel.pfx`, `wav3/private/admin.hash` y la sesión en `data/`. Para prepararlo desde el código revisado con GNU tar usa `sh scripts/paquete.sh` en la raíz y busca el archivo en `dist/`.
+El paquete `whatsapp-auto-vote-3.2.0-enzonic.tar.gz` incluye la demostración compilada. Requiere una instalación con `wav3/private/panel.pfx`, `wav3/private/admin.hash` y la sesión en `data/`. Para prepararlo desde el código revisado ejecuta `npm ci --include=optional` y después `sh scripts/paquete.sh` en la raíz con GNU tar. El resultado estará en `dist/`.
 
-1. Comprueba la copia privada, los recursos y el acceso de respaldo. Verifica que no existan ya `wav31.js` ni `wav31/` en la raíz. Prepara `data/directo.env` tal como se indica arriba.
-2. Sube el archivo comprimido al gestor HTTPS y extráelo en la raíz. No contiene sesiones, certificados ni contraseñas. Conserva `wav3/`, `wav3.js` y `data/`.
-3. Cambia **MAIN_FILE** a `wav31.js`, guarda y reinicia una vez. El iniciador instala las dependencias en la carpeta nueva y usa la configuración y las claves existentes. Si falla la preparación, intenta arrancar la versión previa. Comprueba la consola y las dos formas de acceso.
-4. Si el arranque o la verificación falla, vuelve a **MAIN_FILE=wav3.js**, guarda, reinicia y verifica la salud. Nunca ejecutes ambas versiones a la vez. Este paquete no ha de usarse para una instalación nueva.
+1. Comprueba la copia privada, los recursos, el acceso de respaldo y el nombre del archivo de arranque vigente. Verifica que no existan ya `wav32.js` ni `wav32/` en la raíz.
+2. Sube el archivo comprimido al gestor HTTPS y extráelo en la raíz. El paquete contiene solo código público, licencia, dependencias declaradas y el HTML de la demo. Conserva todas las versiones previas, sus credenciales y la carpeta de datos.
+3. Cambia **MAIN_FILE** a `wav32.js`, guarda y reinicia una vez. Se instalan las dependencias de producción en la nueva carpeta y se reutilizan los certificados y la sesión existentes. Si falla la preparación, el iniciador intenta volver a `wav31.js` o a `wav3.js` si falta el primero.
+4. Comprueba `/health`, el certificado y el acceso privado. En una pestaña independiente abre `/demo` y simula una encuesta. El historial de prueba debe desaparecer al recargar la demo. No actives la votación privada como prueba.
+5. Si el arranque o la verificación falla, restaura el valor previo de **MAIN_FILE**, guarda, reinicia y verifica la salud. Nunca ejecutes ambas versiones a la vez.
 
 ## Puesta en marcha y vuelta atrás
 
 1. Conserva el servidor anterior hasta tener preparadas credenciales, TLS y una forma de volver al archivo anterior. Detén el proceso para sustituir archivos. Ten en cuenta la programación existente para evitar dos instancias a la vez. No cambies la renovación ni la vigilancia.
-2. En la raíz coloca `package.json`, `package-lock.json`, `index.js`, `vote-rules.mjs`, `src/` y `public/`. Conserva `data/` donde está. Configura los ajustes de entorno en **Arranque** o en un archivo `.env` privado. Comprueba que no hay una orden que reemplace tus archivos en el arranque.
-3. Usa `MAIN_FILE=index.js` y la instalación automática de npm con dependencias opcionales. Se escucha en `0.0.0.0` y se usa `SERVER_PORT`. No inicies dos clientes con la misma sesión.
+2. Primero genera la demo con `npm run build` en tu equipo de desarrollo. En la raíz del servidor coloca `dist/demo.html`, `package.json`, `package-lock.json`, `index.js`, `vote-rules.mjs`, `src/` y `public/`. Conserva `data/` donde está. Configura los ajustes de entorno en **Arranque** o en un archivo `.env` privado. Comprueba que no hay una orden que reemplace tus archivos en el arranque.
+3. Usa `MAIN_FILE=index.js` y la instalación de producción con `npm ci --omit=dev --include=optional --ignore-scripts`. Usa `node index.js` para el paquete precompilado. El navegador de pruebas y esbuild solo se necesitan en desarrollo. Se escucha en `0.0.0.0` y se usa `SERVER_PORT`. No inicies dos clientes con la misma sesión.
 4. Comprueba la salud por HTTP, el certificado por HTTPS, el acceso privado, los grupos y la reconexión de la sesión guardada. El primer arranque migra las reglas en pausa. Antes de habilitar, revisa la cuenta, los grupos y las opciones. No hace falta enviar un voto para comprobar el panel.
 5. Si falla, detén la versión nueva, restaura el código y la configuración de arranque anteriores. Mantén la sesión actual si es válida. Restaura los datos completos desde una copia coherente solo si hace falta y con el servicio detenido. Comprueba `/health`, la sesión, la programación y el monitor. Restaurar una copia antigua podría perder reservas de votos posteriores.
 

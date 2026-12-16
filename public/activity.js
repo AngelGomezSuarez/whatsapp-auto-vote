@@ -30,7 +30,7 @@ export function icon(name) {
   const ns = 'http://www.w3.org/2000/svg'
   const svg = document.createElementNS(ns, 'svg')
   const use = document.createElementNS(ns, 'use')
-  use.setAttribute('href', '/icons.svg#' + name)
+  use.setAttribute('href', (document.getElementById('glyphs') ? '#glyph-' : '/icons.svg#') + name)
   svg.append(use)
   svg.setAttribute('aria-hidden', 'true')
   return svg

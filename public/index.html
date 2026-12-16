@@ -21,8 +21,11 @@
       </nav>
       <div class="actions">
         <span id="demo" class="pill demo" hidden><i data-icon="flask"></i>Demo</span>
+        <!-- demo-tools -->
         <button id="theme" class="square" aria-label="Cambiar tema"><i data-icon="moon"></i></button>
+        <!-- private -->
         <button id="logout" class="square" aria-label="Cerrar sesión" title="Cerrar sesión" hidden><i data-icon="logout"></i></button>
+        <!-- /private -->
       </div>
     </div>
   </header>
@@ -33,20 +36,29 @@
       <noscript>Activa JavaScript para usar este panel.</noscript>
     </div>
 
+    <!-- private -->
     <section id="login" class="center" hidden>
-      <form class="card narrow" id="loginForm">
-        <span class="icon-box green"><i data-icon="lock"></i></span>
-        <h1>Acceso privado</h1>
-        <p>Introduce tu contraseña para abrir el panel.</p>
-        <label for="password">Contraseña</label>
-        <div class="control">
-          <input required id="password" type="password" maxlength="256" autocomplete="current-password">
-          <button type="button" class="square" id="reveal" aria-label="Mostrar contraseña"><i data-icon="eye"></i></button>
+      <div class="access">
+        <form class="card narrow" id="loginForm">
+          <span class="icon-box green"><i data-icon="lock"></i></span>
+          <h1>Acceso privado</h1>
+          <p>Introduce tu contraseña para abrir el panel.</p>
+          <label for="password">Contraseña</label>
+          <div class="control">
+            <input required id="password" type="password" maxlength="256" autocomplete="current-password">
+            <button type="button" class="square" id="reveal" aria-label="Mostrar contraseña"><i data-icon="eye"></i></button>
+          </div>
+          <p id="loginError" class="error" role="alert"></p>
+          <button class="primary wide">Iniciar sesión<i data-icon="arrow"></i></button>
+        </form>
+        <div class="try-demo">
+          <p>¿Quieres conocer el proyecto?</p>
+          <a class="secondary wide" href="/demo" aria-describedby="demoHelp"><i data-icon="play"></i>Probar aplicación</a>
+          <p id="demoHelp">Explora el funcionamiento de WhatsApp Auto Vote sin conectar tu cuenta de WhatsApp</p>
         </div>
-        <p id="loginError" class="error" role="alert"></p>
-        <button class="primary wide">Iniciar sesión<i data-icon="arrow"></i></button>
-      </form>
+      </div>
     </section>
+    <!-- /private -->
 
     <div id="dashboard" class="wrap" hidden>
       <div class="page-head">
@@ -147,6 +159,7 @@
         <span class="icon-box green"><i data-icon="phone"></i></span>
         <h2 id="connectionTitle">WhatsApp</h2>
         <p id="connectionText"></p>
+        <!-- private -->
         <form id="pairForm" hidden>
           <label for="phone">Número con prefijo internacional</label>
           <input id="phone" type="tel" autocomplete="off" maxlength="16" inputmode="tel" placeholder="+ seguido del prefijo y el número" required>
@@ -158,6 +171,7 @@
         </form>
         <button id="reconnect" class="secondary wide" hidden><i data-icon="refresh"></i>Reconectar</button>
         <p id="pairError" role="alert" class="error"></p>
+        <!-- /private -->
       </section>
     </div>
   </main>

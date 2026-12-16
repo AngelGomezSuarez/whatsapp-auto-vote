@@ -1,5 +1,6 @@
 // Cliente opcional para el equipo del administrador. Solo usa el certificado
 // público y habla con la API de una única instalación de WhatsApp Auto Vote.
+import { serveDemo } from '../src/demo-page.js';
 import http from 'node:http';
 import https from 'node:https';
 import tls from 'node:tls';
@@ -8,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const servername = 'panel.autovote.test';
-const files = new Map(['index.html', 'style.css', 'app.js', 'activity.js', 'icons.svg', 'mark.svg']
+const files = new Map(['index.html', 'style.css', 'app.js', 'panel.js', 'activity.js', 'icons.svg', 'mark.svg']
   .map(name => ['/' + name, readFileSync(new URL('../public/' + name, import.meta.url))]));
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml' };
 const api = new Set(['GET /api/session', 'GET /api/status', 'GET /api/groups',
@@ -58,9 +59,11 @@ export function createPanel(target, certificate) {
 
     const { method, url, headers } = req;
     const local = '127.0.0.1:' + req.socket.localPort;
+    const navigation = method === 'GET' && ['/', '/demo', '/demo/'].includes(url);
     if (req.socket.remoteAddress !== '127.0.0.1' || headers.host !== local ||
         ((headers.origin !== undefined || method === 'POST') && headers.origin !== 'http://' + local) ||
-        (headers['sec-fetch-site'] && !['same-origin', 'none'].includes(headers['sec-fetch-site']))) return reject(403);
+        (!navigation && headers['sec-fetch-site'] && !['same-origin', 'none'].includes(headers['sec-fetch-site']))) return reject(403);
+    if (method === 'GET' && (url === '/demo' || url === '/demo/')) return serveDemo(req, res);
     const file = url === '/' ? '/index.html' : url;
     if (method === 'GET' && files.has(file)) {
       res.setHeader('Content-Type', mime[file.split('.').at(-1)] + '; charset=utf-8');
