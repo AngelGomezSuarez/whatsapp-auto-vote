@@ -2,7 +2,7 @@
   <img src="public/mark.svg" width="72" height="72" alt="">
 </p>
 <h1 align="center">WhatsApp Auto Vote</h1>
-<p align="center">Vota automáticamente en encuestas de grupo de WhatsApp según las reglas que tú elijas.</p>
+<p align="center">Elige el grupo, la palabra clave y tu respuesta. El bot vota por ti cuando llega una encuesta que coincide.</p>
 
 <p align="center">
   <img alt="Versión 3.2.0" src="https://img.shields.io/badge/versi%C3%B3n-3.2.0-007d57">
@@ -17,19 +17,18 @@
   &nbsp;
   <a href="https://autovoto-89e2d0a4.freemyip.com:26131/"><img height="32" alt="Acceso privado" src="https://img.shields.io/badge/Acceso%20privado-26343e?style=for-the-badge"></a>
 </p>
-<p align="center"><sub>Prueba la demo en el navegador, sin instalar nada ni vincular una cuenta de WhatsApp.</sub></p>
+<p align="center"><sub>La demo usa datos ficticios. Puedes probarla sin instalar nada ni conectar tu WhatsApp.</sub></p>
 
-![Panel de la demo con reglas de votación, estadísticas y actividad ficticia](docs/panel.png)
+En mi grupo de fútbol somos más de veinte, pero solo juegan los primeros quince que se apuntan. Creé **WhatsApp Auto Vote** para contestar a las convocatorias aunque no tenga el móvil a mano.
 
-En mi grupo de fútbol somos más de veinte y solo juegan los primeros quince que confirman. Hice este bot para responder a las convocatorias cuando no tengo el móvil a mano. Al probarlo, empecé a investigar **por qué algunos compañeros veían mi voto antes que otros**.
+![Panel de la demo con las reglas de votación y la actividad reciente](docs/panel.png)
 
-## Prueba una convocatoria
+## Prueba el bot en dos pasos
 
-1. [Abre la demo](https://autovoto-89e2d0a4.freemyip.com:26131/demo). Selecciona **Fútbol 7**, escribe `partido, entrenamiento` en **Palabras clave** y elige **Texto exacto** con la respuesta `Voy`.
-2. Guarda los cambios y comprueba que el voto automático esté activado. Pulsa **Simular encuesta**, elige el mismo grupo y escribe `¿Partido el viernes?` con las opciones `No, Voy`.
-3. En **Actividad reciente**, abre la encuesta para ver cuándo se envió «Voy». Repite la prueba con `¿Cena el viernes?`. Esta vez el bot se abstiene porque falta una palabra clave.
+1. [Abre la demo](https://autovoto-89e2d0a4.freemyip.com:26131/demo), pulsa **Simular encuesta** y después **Simular**. Con las reglas de ejemplo, el bot espera 2,5 segundos y vota «Sí». Puedes seguir el resultado en **Actividad reciente**.
+2. Vuelve a simular una encuesta y cambia la pregunta a **¿Cena el sábado?**. Esta vez el bot no vota porque la pregunta no contiene ninguna de las palabras clave.
 
-Cada pestaña tiene su propia simulación con tiempos y recibos ficticios. Pulsa **Restablecer demo** para empezar de nuevo o **Salir** para volver al acceso privado.
+Cada pestaña tiene su propia demo. Pulsa **Restablecer** para empezar de nuevo. Ninguna simulación envía mensajes ni votos reales.
 
 <details>
 <summary><strong>Ver más capturas</strong> · Simulación, modo oscuro, móvil y acceso privado</summary>
@@ -51,79 +50,45 @@ Cada pestaña tiene su propia simulación con tiempos y recibos ficticios. Pulsa
 </table>
 </details>
 
-## Cómo decide el bot
+## ¿Qué puedes configurar?
+
+- **Grupos.** Elige uno o varios grupos de WhatsApp.
+- **Palabras clave.** Escribe, por ejemplo, `partido, fútbol, entrenamiento`. Basta con que aparezca una en la pregunta. Las tildes y las mayúsculas no importan.
+- **Respuesta.** Vota la primera opción o busca una respuesta como «Voy». Si falta o hay varias coincidencias, el bot se abstiene.
+- **Espera.** Elige entre 0 y 30 segundos. Puedes pausar la votación en cualquier momento.
 
 ![El bot detecta la encuesta, comprueba el grupo y el título, espera el retraso elegido, vota y registra los recibos disponibles.](docs/flujo.svg)
 
-| Regla | Comportamiento |
-| --- | --- |
-| Grupos | Admite hasta 50. Solo procesa encuestas nuevas de otras personas en los grupos seleccionados. |
-| Palabras clave | Puedes indicar hasta 20 frases separadas por comas. Basta con que el título contenga una de ellas. |
-| Respuesta | Elige la primera opción o busca el texto completo. Si el texto falta o coincide con varias opciones, se abstiene. La búsqueda en títulos y respuestas ignora mayúsculas y tildes. |
-| Espera y pausa | El retraso se ajusta entre 0 y 30 segundos. Pausar el bot o cambiar las reglas cancela los votos que siguen esperando. |
-| Duplicados | Reserva la encuesta en SQLite antes del envío. Si el resultado queda en duda, el bot evita repetirlo. |
+El bot solo responde a encuestas nuevas y evita repetir votos. Desde el móvil o el ordenador puedes revisar el historial y las estadísticas, tanto en modo claro como oscuro.
 
-El panel actualiza las estadísticas y permite filtrar el historial. **Enviado** indica que el servidor respondió con un identificador. **Sincronizado** corresponde a otro dispositivo propio. **Con entrega** indica al menos una confirmación externa. Nada de esto demuestra que todos los participantes ya vean el voto.
+## ¿Cómo está hecho?
 
-[Investigación sobre el cifrado, los recibos y los retrasos de entrega](docs/diagnostico.md)
+El panel está hecho con HTML, CSS y JavaScript. El bot funciona en un servidor con Node.js y Express, y guarda las reglas y el historial en SQLite. Así puede seguir funcionando con el ordenador apagado.
 
-## Arquitectura
+<details>
+<summary><strong>Instalar el proyecto en tu ordenador</strong></summary>
 
-La demo pública y el bot usan las mismas reglas de selección de [`vote-rules.mjs`](vote-rules.mjs). La diferencia está en quién genera la encuesta y dónde termina la respuesta.
-
-| Componente | Tecnología y responsabilidad |
-| --- | --- |
-| Panel | HTML, CSS y JavaScript en [`public/`](public/). Interfaz adaptable, temas claro y oscuro, configuración y actividad. |
-| Demo pública | [`src/simulation.js`](src/simulation.js) simula grupos, encuestas y recibos en el navegador. esbuild empaqueta la demo para servirla aislada. |
-| API privada | Node.js y Express en [`src/web.js`](src/web.js). Control de sesión, validación de entradas y acceso a la configuración. |
-| Votación | [`src/engine.js`](src/engine.js) coordina la espera, el envío y los recibos. [`src/whatsapp.js`](src/whatsapp.js) gestiona la conexión y la reconexión con `@whatsmeow-node/whatsmeow-node`. |
-| Persistencia | [`src/store.js`](src/store.js) guarda reglas, reservas e historial en SQLite. La sesión de WhatsApp tiene su propia base de datos. |
-
-## Instalación local
-
-Usa **Node.js 24 LTS** (mínimo 22.13), npm y Git. Mantén las dependencias opcionales para instalar los binarios adecuados a tu sistema.
+Con Git, Node.js 24 LTS y npm instalados, abre una terminal y ejecuta estos comandos.
 
 ```sh
 git clone https://github.com/AngelGomezSuarez/whatsapp-auto-vote.git
 cd whatsapp-auto-vote
 npm ci --include=optional
-npm test
 npm run demo
 ```
 
-Abre [localhost:3000/demo](http://localhost:3000/demo) para probar la versión que se ejecuta en el navegador. En [localhost:3000](http://localhost:3000) tienes también un simulador local de desarrollo con SQLite en memoria. Ambos usan datos ficticios. Pulsa `Ctrl+C` para detener el servidor.
+Abre [la demo local](http://localhost:3000/demo). Para detenerla, pulsa `Ctrl+C`.
 
-Las pruebas cubren reglas, persistencia, recibos, acceso y aislamiento de la demo. Una prueba cifra y descifra votos ficticios con el binario nativo. Instala OpenSSL para ejecutar también las pruebas de HTTPS. Para probar dos pestañas y una sesión privada ficticia, ejecuta `npm run test:browser` con Chromium instalado. Puedes indicar su ejecutable en `CHROME_BIN`.
+Si quieres usar tu propia cuenta, ejecuta `npm run password` para crear una contraseña y luego `npm start`. Abre [tu panel local](http://localhost:3000), entra en **Conexión** y sigue las instrucciones de vinculación. Revisa las reglas antes de activar la votación real.
 
-### Usar tu propia cuenta
+Puedes ejecutar las pruebas con `npm test`. Para alojar el bot en un servidor, sigue la [guía de Enzonic](docs/enzonic.md). El plan gratuito requiere renovación semanal.
 
-1. Ejecuta `npm run password` y elige una contraseña de 15 a 128 caracteres.
-2. Inicia el servidor con `npm start` y abre [el panel local](http://localhost:3000).
-3. En **Conexión**, solicita el código con tu número internacional. En el móvil, abre **Dispositivos vinculados** y elige vincular con número de teléfono. Si ya hay sesión, omite este paso.
-4. Guarda tus reglas. **Activar el bot en el panel privado permite enviar votos reales.**
+</details>
 
-### Desplegar y actualizar en Enzonic
+## Antes de usarlo con tu cuenta
 
-Usa el puerto `SERVER_PORT` asignado por el proveedor. Configura `PANEL_ORIGIN` con el origen HTTPS exacto y guarda las claves y los datos en una carpeta privada persistente. Si despliegas desde el código fuente, ejecuta `npm run build` para generar `dist/demo.html`. El paquete de actualización incluye la demo compilada.
+El panel privado requiere contraseña. Guarda en privado tus credenciales y la carpeta `data/`, que contiene la sesión de WhatsApp.
 
-Antes de actualizar, crea una copia privada y conserva el arranque anterior. Comprueba `/health`, el acceso privado y `/demo` tras reiniciar. Evita ejecutar dos instancias con la misma sesión. El plan gratuito requiere **renovación manual semanal**.
+El proyecto usa una librería **no oficial**. WhatsApp puede restringir la cuenta por el uso de automatizaciones. Una confirmación de entrega indica que el voto llegó al dispositivo de al menos un participante. El resto del grupo puede verlo más tarde.
 
-[Guía de despliegue y vuelta atrás](docs/enzonic.md) · [Variables de ejemplo](.env.example) · [Acceso HTTPS desde el móvil](docs/enzonic.md#acceso-directo-desde-móvil-u-ordenador)
-
-## Seguridad y privacidad
-
-- **Demo pública.** El navegador la ejecuta en un entorno aislado mediante CSP `sandbox`. Los cambios viven en la memoria de la pestaña. La simulación no consulta la API privada ni envía votos o mensajes a WhatsApp.
-- **Panel privado.** Usa HTTPS en remoto, contraseñas protegidas con scrypt, sesiones con caducidad y límites de intentos de acceso.
-- **Datos sensibles.** Mantén fuera de Git la carpeta `data/`, el archivo `.env`, las claves, las bases de datos y los registros. Las capturas de este repositorio usan datos inventados.
-
-[Configuración, auditoría de seguridad y mantenimiento](docs/seguridad.md)
-
-## Limitaciones
-
-La integración con WhatsApp es **no oficial**. El protocolo puede cambiar y WhatsApp puede restringir o bloquear la cuenta. Respeta las [condiciones del servicio](https://www.whatsapp.com/legal/terms-of-service) y los acuerdos del grupo.
-
-Una desconexión o un reinicio pueden dejar una encuesta sin respuesta. El orden de aparición depende también de la red y de los dispositivos. El bot no garantiza la entrega ni una plaza en el partido.
-
-## Licencia
-
-[MIT](LICENSE) · Puedes usar, modificar y distribuir el código conservando el aviso de licencia.
+[Seguridad y configuración](docs/seguridad.md) · [Por qué un voto puede aparecer tarde](docs/diagnostico.md) · [Licencia MIT](LICENSE)
