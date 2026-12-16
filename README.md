@@ -1,5 +1,7 @@
 # WhatsApp Auto Vote
 
+**[Abrir el panel de WhatsApp Auto Vote](https://autovoto-89e2d0a4.freemyip.com:26131/)** · Acceso privado con contraseña.
+
 Empecé este proyecto para las encuestas de los partidos de fútbol. Ahora puedes elegir los grupos, las palabras que te interesan y qué respuesta quieres dar. Si la opción elegida falta o es ambigua, el bot deja la encuesta sin tocar.
 
 ![Panel de WhatsApp Auto Vote con datos inventados](docs/panel.png)
